@@ -22,7 +22,6 @@ main() {
   read -e -r -p "Enter the path to anaroot> " anasys
   require_dir "${anasys}"
   anasys="$(resolve_path "${anasys}")"
-  require_dir "${anasys}/bin"
   require_dir "${anasys}/lib"
 
   read -e -r -p "Enter the path to root> " rootsys

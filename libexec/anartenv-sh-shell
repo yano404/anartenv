@@ -36,47 +36,35 @@ main() {
   local use_analogin="${ENV_USE_ANALOGIN}"
 
   local path="${PATH:-}"
-  local libpath="${LIBPATH:-}"
-  local shlib="${SHLIB_PATH:-}"
   local ldlib="${LD_LIBRARY_PATH:-}"
   local dyldlib="${DYLD_LIBRARY_PATH:-}"
   local cmake_prefix_path="${CMAKE_PREFIX_PATH:-}"
 
+  # Remove previous ROOT/AnaROOT env from PATH-like variables
   if [[ -n "${ROOTSYS:-}" ]]; then
     path="$(remove_path "${path}" "${ROOTSYS}/bin")"
-    libpath="$(remove_path "${libpath}" "${ROOTSYS}/lib")"
-    shlib="$(remove_path "${shlib}" "${ROOTSYS}/lib")"
     ldlib="$(remove_path "${ldlib}" "${ROOTSYS}/lib")"
     dyldlib="$(remove_path "${dyldlib}" "${ROOTSYS}/lib")"
     cmake_prefix_path="$(remove_path "${cmake_prefix_path}" "${ROOTSYS}")"
   fi
 
   if [[ -n "${TARTSYS:-}" ]]; then
-    path="$(remove_path "${path}" "${TARTSYS}/bin")"
-    libpath="$(remove_path "${libpath}" "${TARTSYS}/lib")"
-    shlib="$(remove_path "${shlib}" "${TARTSYS}/lib")"
     ldlib="$(remove_path "${ldlib}" "${TARTSYS}/lib")"
     dyldlib="$(remove_path "${dyldlib}" "${TARTSYS}/lib")"
-    cmake_prefix_path="$(remove_path "${cmake_prefix_path}" "${TARTSYS}")"
   fi
 
+  # PATH: ROOT only (AnaROOT has no executables)
   path="$(prepend_path "${path}" "${rootsys}/bin")"
-  path="$(prepend_path "${path}" "${anasys}/bin")"
 
-  libpath="$(prepend_path "${libpath}" "${rootsys}/lib")"
-  libpath="$(prepend_path "${libpath}" "${anasys}/lib")"
-
-  shlib="$(prepend_path "${shlib}" "${rootsys}/lib")"
-  shlib="$(prepend_path "${shlib}" "${anasys}/lib")"
-
+  # LD_LIBRARY_PATH: ROOT + AnaROOT (loaded as shared library by rootlogon.C)
   ldlib="$(prepend_path "${ldlib}" "${rootsys}/lib")"
   ldlib="$(prepend_path "${ldlib}" "${anasys}/lib")"
 
   dyldlib="$(prepend_path "${dyldlib}" "${rootsys}/lib")"
   dyldlib="$(prepend_path "${dyldlib}" "${anasys}/lib")"
 
+  # cmake: ROOT only (AnaROOT is loaded at runtime, not linked at build time)
   cmake_prefix_path="$(prepend_path "${cmake_prefix_path}" "${rootsys}")"
-  cmake_prefix_path="$(prepend_path "${cmake_prefix_path}" "${anasys}")"
 
   print_export "ANA_PROJECT" "${env}"
   print_export "ROOT_VERSION" "${root_version}"
@@ -84,8 +72,6 @@ main() {
   print_export "ANA_VERSION" "${ana_version}"
   print_export "TARTSYS" "${anasys}"
   print_export "PATH" "${path}"
-  print_export "LIBPATH" "${libpath}"
-  print_export "SHLIB_PATH" "${shlib}"
   print_export "LD_LIBRARY_PATH" "${ldlib}"
   print_export "DYLD_LIBRARY_PATH" "${dyldlib}"
   print_export "CMAKE_PREFIX_PATH" "${cmake_prefix_path}"
