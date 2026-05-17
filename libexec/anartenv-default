@@ -6,10 +6,10 @@ script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 source "${script_dir}/util.sh"
 
 main() {
-  [[ -n "${ARTENV_ROOT:-}" ]] || die "ARTENV_ROOT is not set"
-  [[ $# -le 1 ]] || die "usage: artenv default [env]"
+  [[ -n "${ANARTENV_ROOT:-}" ]] || die "ANARTENV_ROOT is not set"
+  [[ $# -le 1 ]] || die "usage: anartenv default [env]"
 
-  local target="${ARTENV_ROOT}/env"
+  local target="${ANARTENV_ROOT}/env"
 
   if [[ $# -eq 0 ]]; then
     [[ -L "${target}" ]] || die "default environment is not set"
@@ -20,7 +20,7 @@ main() {
   fi
 
   local env="$1"
-  local env_dir="${ARTENV_ROOT}/envs/${env}"
+  local env_dir="${ANARTENV_ROOT}/envs/${env}"
 
   [[ -n "${env}" ]] || die "environment name is empty"
   [[ -d "${env_dir}" ]] || die "environment not found: ${env}"

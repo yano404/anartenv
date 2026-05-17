@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+function main() {
+    if [[ -z "${ANARTENV_ROOT:-}" ]]; then
+        # shellcheck disable=SC2016
+        echo 'export ANARTENV_ROOT="$HOME/.anartenv"'
+    fi
+
+    : "${ANARTENV_ROOT:=${HOME}/.anartenv}"
+
+    [[ -d "${ANARTENV_ROOT}/versions" ]] || mkdir -p -- "${ANARTENV_ROOT}/versions"
+    [[ -d "${ANARTENV_ROOT}/envs"     ]] || mkdir -p -- "${ANARTENV_ROOT}/envs"
+
+    if [[ -L "${ANARTENV_ROOT}/env" || -e "${ANARTENV_ROOT}/env" ]]; then
+        env=$(readlink "${ANARTENV_ROOT}/env")
+        env=$(basename "${env}")
+        source anartenv-sh-shell "${env}"
+    fi
+
+    cat << 'EOS'
+anartenv() {
+    local commmand
+    command="${1:-}"
+    if [ "$#" -gt 0 ]
+    then
+        shift
+    fi
+    case "$command" in
+        (shell) eval "$(anartenv "sh-$command" "$@")" ;;
+        (*) command anartenv "$command" "$@" ;;
+    esac
+}
+EOS
+    exit 0
+}
+
+main

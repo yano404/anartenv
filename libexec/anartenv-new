@@ -3,7 +3,7 @@
 set -euo pipefail
 
 if [ $# != 1 ]; then
-    echo "artenv new <dir>"
+    echo "anartenv new <dir>"
     exit 1
 fi
 
@@ -18,7 +18,7 @@ if [[ -n "$(ls -A "${dir}")" ]]; then
    exit 1
 fi
 
-templates_dir="${ARTENV_ROOT}/templates"
+templates_dir="${ANARTENV_ROOT}/templates"
 templates_dir_entries=("$templates_dir"/*)
 echo "Select the templates"
 select template in "${templates_dir_entries[@]##*/}"; do

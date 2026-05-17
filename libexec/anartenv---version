@@ -17,4 +17,4 @@ if command -v git >/dev/null 2>&1 && git -C "${repo_root}" rev-parse --is-inside
   fi
 fi
 
-printf 'artenv %s (%s%s)\n' "${version}" "${revision}" "${dirty}"
+printf 'anartenv %s (%s%s)\n' "${version}" "${revision}" "${dirty}"

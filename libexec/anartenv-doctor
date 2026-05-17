@@ -83,7 +83,7 @@ check_git_repos() {
 
 doctor_env() {
   local env_name="$1"
-  local env_dir="${ARTENV_ROOT}/envs/${env_name}"
+  local env_dir="${ANARTENV_ROOT}/envs/${env_name}"
   local version_link="${env_dir}/version"
   local work_link="${env_dir}/work"
   local version_dir=""
@@ -99,15 +99,11 @@ doctor_env() {
   if version_dir="$(resolve_path "${version_link}" 2>/dev/null)"; then
     check_dir "version dir" "${version_dir}" || ok=1
 
-    check_exists "artsys link" "${version_dir}/artsys" || ok=1
+    check_exists "anasys link" "${version_dir}/anasys" || ok=1
     check_exists "rootsys link" "${version_dir}/rootsys" || ok=1
-    check_exists "yamllib link" "${version_dir}/yamllib" || ok=1
-    check_exists "yamlcmake link" "${version_dir}/yamlcmake" || ok=1
 
-    check_resolved_dir "artsys" "${version_dir}/artsys" || ok=1
+    check_resolved_dir "anasys" "${version_dir}/anasys" || ok=1
     check_resolved_dir "rootsys" "${version_dir}/rootsys" || ok=1
-    check_resolved_dir "yamllib" "${version_dir}/yamllib" || ok=1
-    check_resolved_dir "yamlcmake" "${version_dir}/yamlcmake" || ok=1
 
     if resolved_rootsys="$(resolve_path "${version_dir}/rootsys" 2>/dev/null)"; then
       check_file "root-config" "${resolved_rootsys}/bin/root-config" || ok=1
@@ -123,10 +119,10 @@ doctor_env() {
   check_resolved_dir "work dir" "${work_link}" || ok=1
   check_git_repos "${env_dir}"
 
-  if [[ -f "${env_dir}/artlogin.sh" ]]; then
-    print_ok "artlogin.sh: ${env_dir}/artlogin.sh"
+  if [[ -f "${env_dir}/analogin.sh" ]]; then
+    print_ok "analogin.sh: ${env_dir}/analogin.sh"
   else
-    print_ok "artlogin.sh: not set"
+    print_ok "analogin.sh: not set"
   fi
 
   if [[ ${ok} -eq 0 ]]; then
@@ -140,12 +136,12 @@ doctor_env() {
 }
 
 doctor_current() {
-  [[ -n "${ART_PROJECT:-}" ]] || die "ART_PROJECT is not set"
-  doctor_env "${ART_PROJECT}"
+  [[ -n "${ANA_PROJECT:-}" ]] || die "ANA_PROJECT is not set"
+  doctor_env "${ANA_PROJECT}"
 }
 
 doctor_all() {
-  local envs_dir="${ARTENV_ROOT}/envs"
+  local envs_dir="${ANARTENV_ROOT}/envs"
   local -a entries=()
   local entry
   local name
@@ -173,8 +169,8 @@ doctor_all() {
 }
 
 main() {
-  [[ -n "${ARTENV_ROOT:-}" ]] || die "ARTENV_ROOT is not set"
-  [[ $# -le 1 ]] || die "usage: artenv doctor [env|--all]"
+  [[ -n "${ANARTENV_ROOT:-}" ]] || die "ANARTENV_ROOT is not set"
+  [[ $# -le 1 ]] || die "usage: anartenv doctor [env|--all]"
 
   if [[ $# -eq 0 ]]; then
     doctor_current

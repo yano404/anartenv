@@ -1,13 +1,13 @@
-artenv
-======
+anartenv
+========
 
-artenv is the version and environment manager tool for [Artemis](https://github.com/artemis-dev/artemis).
-artenv enables you to switch multiple artemis versions and analysis environment easily.
+anartenv is the version and environment manager tool for [AnaROOT](https://ribf.riken.jp/RIBFDAQ/index.php?Tools%2FAnalysis%2FAnaroot).
+anartenv enables you to switch multiple anaroot versions and analysis environment easily.
 
 ## Installation
 
 ```sh
-git clone https://github.com/yano404/artenv.git ~/.artenv
+git clone https://github.com/yano404/anartenv.git ~/.anartenv
 ```
 
 ## Setup
@@ -15,9 +15,9 @@ git clone https://github.com/yano404/artenv.git ~/.artenv
 Add to your `.bashrc` or `.zshrc` :
 
 ```
-export ARTENV_ROOT="$HOME/.artenv"
-export PATH="$ARTENV_ROOT/bin:$PATH"
-eval "$(artenv init -)"
+export ANARTENV_ROOT="$HOME/.anartenv"
+export PATH="$ANARTENV_ROOT/bin:$PATH"
+eval "$(anartenv init -)"
 ```
 
 Restart your shell.
@@ -26,41 +26,40 @@ Restart your shell.
 exec $SHELL
 ```
 
-Register artemis:
+Register anaroot:
 
 ```sh
-artenv register-version <version-name>
-Enter the path to artemis> /path/to/artemis
+anartenv register-version <version-name>
+Enter the path to anaroot> /path/to/anaroot
 Enter the path to root> /path/to/root
-Enter the path to yaml-cpp> /path/to/yaml-cpp
 <version-name> was registered
 ```
 
 Register analysis environment:
 
 ```sh
-artenv register-env <env-name>
-Select the artemis version
-1) artemis-vXXX
-2) artemis-vYYY
+anartenv register-env <env-name>
+Select the anaroot version
+1) anaroot-vXXX
+2) anaroot-vYYY
 #? 2
-artemis-vYYY was selected
+anaroot-vYYY was selected
 Enter the path to working directory> /path/to/analysis_directory
-Use artlogin? (y/n)> y
+Use analogin? (y/n)> y
 Enter the path to git repos (required)> /path/to/git_repos or URL of git repos
 <env-name> was registered
 ```
 
 ## Shell Completions
 
-`artenv` provides shell completion for both bash and zsh.
+`anartenv` provides shell completion for both bash and zsh.
 
 ### Bash
 
 Source the completion script from your `.bashrc` :
 
 ```
-source "${ARTENV_ROOT}/completions/artenv.bash"
+source "${ANARTENV_ROOT}/completions/anartenv.bash"
 ```
 
 ### Zsh
@@ -68,7 +67,7 @@ source "${ARTENV_ROOT}/completions/artenv.bash"
 Add the completions directory to fpath and initialize completion in your `.zshrc` :
 
 ```zsh
-fpath=("${ARTENV_ROOT}/completions" $fpath)
+fpath=("${ANARTENV_ROOT}/completions" $fpath)
 autoload -Uz compinit
 compinit
 ```
@@ -76,97 +75,76 @@ compinit
 ## Commands
 
 - `ls`                         : Print the environment list
-- `versions`                   : Print the artemis versions
-- `version`                    : Print the current artemis version
+- `versions`                   : Print the anaroot versions
+- `version`                    : Print the current anaroot version
 - `info [env]`                 : Print the detail information of environment
 - `shell [env]`                : Set or show the activated environment in the current shell
 - `default [env]`              : Set or show the default environment
-- `init`                       : Configure the shell environment for artenv
-- `--version`                  : Show the version of artenv
-- `register-version <version>` : Register a artemis version
+- `init`                       : Configure the shell environment for anartenv
+- `--version`                  : Show the version of anartenv
+- `register-version <version>` : Register an anaroot version
 - `register-env <env>`         : Register analysis environment
 - `new <dir>`                  : Create the working directory using the templates
-- `make`                       : Build and install artemis to your environment
 - `doctor [env|--all]`         : Diagnose a registered environment
 
 ### Examples
 
-- `artenv ls`
+- `anartenv ls`
 
 ```
-$ artenv ls
-  artdev
+$ anartenv ls
+  anadev
   e545
 * e559
   h424
 ```
 
-- `artenv versions`
+- `anartenv versions`
 
 ```
-$ artenv versions
-* artemis-e559
-  artemis-root-6.26.10
+$ anartenv versions
+* anaroot-e559
+  anaroot-v4.6.2
   develop
 ```
 
-- `artenv version`
+- `anartenv version`
 
 ```
-$ artenv version
-artemis-e559
+$ anartenv version
+anaroot-e559
 ```
 
-- `artenv info`
+- `anartenv info`
 
 ```
 - env: e559
-- artemis version: artemis-e559
-  - artemis: /home/quser/local/artemis/artemis-e559
+- anaroot version: anaroot-e559
+  - anaroot: /home/quser/local/anaroot/anaroot-e559
   - root: /home/quser/local/root/v6.26.10
-  - yaml-cpp: /home/quser/local/yaml-cpp/yaml-cpp-0.6.3/lib
-- analysis directory: /home/yano/work/e559/art
-- working directory: /home/yano/work/e559/art
+- analysis directory: /home/yano/work/e559/ana
+- working directory: /home/yano/work/e559/ana
 - git repository:
-- use artlogin: NO
+- use analogin: NO
 ```
 
-- `artenv shell`
+- `anartenv shell`
 
 ```
-$ artenv shell e559
+$ anartenv shell e559
 $ echo $PATH
-/home/quser/local/artemis/artemis-e559/bin:/home/quser/local/root/v6.26.10/bin:/home/yano/local/artenv/libexec
-$ artenv shell artdev
+/home/quser/local/anaroot/anaroot-e559/bin:/home/quser/local/root/v6.26.10/bin:/home/yano/local/anartenv/libexec
+$ anartenv shell anadev
 $ echo $PATH
-/home/yano/local/artemis/develop/bin:/home/yano/local/root/v6.32.04/bin:/home/yano/local/artenv/libexec
+/home/yano/local/anaroot/develop/bin:/home/yano/local/root/v6.32.04/bin:/home/yano/local/anartenv/libexec
 ```
 
-- `artenv make`
+- `anartenv doctor`
 
 ```
-$ artenv make
-Enter the path to root> /home/yano/local/root/v6.32.04
-Enter the path to yaml-cpp> /home/yano/local/yaml-cpp/v0.8.0
-Enter the path to the source of artemis> /home/yano/src/artemis/develop
-Enter the path to build directory> /home/yano/build/artemis/artdev
-Enter the install prefix> /home/yano/local/artemis/artdev
-Artemis will be built and installed to your environment with the following settings.
-- root: /home/yano/local/root/v6.32.04
-- yaml-cpp: /home/yano/local/yaml-cpp/v0.8.0
-- artemis:
-  - source directory: /home/yano/src/artemis/develop
-  - build directory: /home/yano/build/artemis/artdev
-  - install prefix: /home/yano/local/artemis/artdev
-OK? (y/N)>y
-```
-
-- `artenv doctor`
-
-```
-artenv doctor (checks the current environment)
-artenv doctor <env> (checks the specified environment)
-artenv doctor --all (checks all registered environments)
+anartenv doctor (checks the current environment)
+anartenv doctor <env> (checks the specified environment)
+anartenv doctor --all (checks all registered environments)
 ```
 
 ## License

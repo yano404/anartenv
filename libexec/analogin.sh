@@ -1,12 +1,12 @@
 #!/bin/bash
 
 if [[ -z "${1:-}" ]]; then
-    echo "usage: artlogin username"
+    echo "usage: analogin username"
     return 1
 fi
 
-proj_dir=$ART_ANALYSIS_DIR
-git_repos=$ART_REPOS
+proj_dir=$ANA_ANALYSIS_DIR
+git_repos=$ANA_REPOS
 
 username=$1
 userdir=$proj_dir/user/$username
@@ -14,7 +14,7 @@ userdir=$proj_dir/user/$username
 # If user directory exist, cd user directory.
 if [[ -d "${userdir}" ]]; then
     cd "${userdir}" || return 1
-    export ART_WORK_DIR=$userdir
+    export ANA_WORK_DIR=$userdir
     return 0
 elif [[ -e "${userdir}" ]]; then
     echo "error: file $userdir exist."
@@ -71,7 +71,6 @@ done
 
 git config user.email "$email"
 
-export ART_WORK_DIR=$userdir
+export ANA_WORK_DIR=$userdir
 
 return 0
-

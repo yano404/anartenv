@@ -3,20 +3,19 @@
 set -e
 
 cat << EOS
-Usage: artenv <command> <arg>
+Usage: anartenv <command> <arg>
 
 Commands:
   ls                Print the environment list
-  versions          Print the artemis versions
-  version           Print the current artemis version
+  versions          Print the anaroot versions
+  version           Print the current anaroot version
   info              Print detail information of the environment
   shell             Set or show the activated environment in the current shell
   default           Set or show the default environment
-  init              Configure the shell environment for artenv
+  init              Configure the shell environment for anartenv
   --version         Show the version of artenv
-  register-version  Register an artemis version
+  register-version  Register an anaroot version
   register-env      Register analysis environment
   new               Create the new working directory from templates
-  make              Build and install artemis to your environment
   doctor            Diagnose a registered environment
 EOS

@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=/dev/null
+source "${script_dir}/util.sh"
+
+validate_version_dir() {
+  local version_dir="$1"
+
+  require_dir "${version_dir}"
+  require_exists "${version_dir}/anasys"
+  require_exists "${version_dir}/rootsys"
+}
+
+validate_env_dir() {
+  local env_dir="$1"
+
+  require_dir "${env_dir}"
+  require_exists "${env_dir}/version"
+  require_exists "${env_dir}/work"
+
+  local version_dir
+  version_dir="$(resolve_path "${env_dir}/version")"
+  validate_version_dir "${version_dir}"
+}
+
+status_of_path() {
+  local path="$1"
+  if [[ -e "${path}" ]]; then
+    printf '[OK]'
+  else
+    printf '[NG]'
+  fi
+}
+
+main() {
+  [[ $# -le 1 ]] || die "usage: anartenv info [env]"
+
+  local env=""
+  local ana_version=""
+  local anasys=""
+  local rootsys=""
+  local analysis_dir=""
+  local work_dir=""
+  local git_repos=""
+  local use_analogin="NO"
+
+  if [[ $# -eq 0 ]]; then
+    [[ -n "${ANA_PROJECT:-}" ]] || die "ANA_PROJECT is not set"
+    [[ -n "${ANA_VERSION:-}" ]] || die "ANA_VERSION is not set"
+    [[ -n "${TARTSYS:-}" ]] || die "TARTSYS is not set"
+    [[ -n "${ROOTSYS:-}" ]] || die "ROOTSYS is not set"
+    [[ -n "${ANA_ANALYSIS_DIR:-}" ]] || die "ANA_ANALYSIS_DIR is not set"
+    [[ -n "${ANA_WORK_DIR:-}" ]] || die "ANA_WORK_DIR is not set"
+    [[ -n "${USE_ANALOGIN:-}" ]] || die "USE_ANALOGIN is not set"
+
+    env="${ANA_PROJECT}"
+    ana_version="${ANA_VERSION}"
+    anasys="${TARTSYS}"
+    rootsys="${ROOTSYS}"
+    analysis_dir="${ANA_ANALYSIS_DIR}"
+    work_dir="${ANA_WORK_DIR}"
+    git_repos="${ANA_REPOS:-}"
+    use_analogin="${USE_ANALOGIN}"
+  else
+    [[ -n "${ANARTENV_ROOT:-}" ]] || die "ANARTENV_ROOT is not set"
+
+    env="$1"
+    local env_dir="${ANARTENV_ROOT}/envs/${env}"
+
+    load_env_metadata "${env_dir}"
+
+    ana_version="${ENV_VERSION_NAME}"
+    anasys="${ENV_ANASYS}"
+    rootsys="${ENV_ROOTSYS}"
+    analysis_dir="${ENV_WORK_DIR}"
+    work_dir="${ENV_WORK_DIR}"
+    git_repos="${ENV_GIT_REPOS}"
+    use_analogin="${ENV_USE_ANALOGIN}"
+  fi
+
+  printf '%s\n' "- env: ${env##*/}"
+  printf '%s\n' "- anaroot version: ${ana_version}"
+  printf '%s\n' "  - anaroot: ${anasys} $(status_of_path "${anasys}")"
+  printf '%s\n' "  - root: ${rootsys} $(status_of_path "${rootsys}")"
+  printf '%s\n' "- analysis directory: ${analysis_dir} $(status_of_path "${analysis_dir}")"
+  printf '%s\n' "- working directory: ${work_dir} $(status_of_path "${work_dir}")"
+  printf '%s\n' "- git repository: ${git_repos}"
+  printf '%s\n' "- use analogin: ${use_analogin}"
+}
+
+main "$@"

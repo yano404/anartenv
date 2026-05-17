@@ -7,13 +7,13 @@ main() {
   local entry
   local name
 
-  for entry in "${script_dir}"/artenv-*; do
+  for entry in "${script_dir}"/anartenv-*; do
     [[ -e "${entry}" ]] || continue
     [[ -f "${entry}" ]] || continue
     [[ -x "${entry}" ]] || continue
 
     name="$(basename "${entry}")"
-    name="${name#artenv-}"
+    name="${name#anartenv-}"
 
     case "${name}" in
       sh-shell)

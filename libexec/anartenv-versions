@@ -2,13 +2,13 @@
 
 set -e
 
-versions_dir="${ARTENV_ROOT}/versions"
+versions_dir="${ANARTENV_ROOT}/versions"
 
 if [[ -d "${versions_dir}" ]]; then
     versions_dir="$(realpath "${versions_dir}")"
 fi
 
-current_version="${ART_VERSION}"
+current_version="${ANA_VERSION}"
 hit_prefix="* "
 miss_prefix="  "
 

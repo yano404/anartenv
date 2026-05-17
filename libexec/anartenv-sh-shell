@@ -12,30 +12,28 @@ print_export() {
 }
 
 main() {
-  [[ -n "${ARTENV_ROOT:-}" ]] || die "ARTENV_ROOT is not set"
-  [[ $# -le 1 ]] || die 'usage: artenv shell [env]'
+  [[ -n "${ANARTENV_ROOT:-}" ]] || die "ANARTENV_ROOT is not set"
+  [[ $# -le 1 ]] || die 'usage: anartenv shell [env]'
 
   if [[ $# -eq 0 ]]; then
-    [[ -n "${ART_PROJECT:-}" ]] || die "ART_PROJECT is not set"
-    printf 'echo "%s"\n' "${ART_PROJECT}"
+    [[ -n "${ANA_PROJECT:-}" ]] || die "ANA_PROJECT is not set"
+    printf 'echo "%s"\n' "${ANA_PROJECT}"
     exit 0
   fi
 
   local env="$1"
-  local env_dir="${ARTENV_ROOT}/envs/${env}"
+  local env_dir="${ANARTENV_ROOT}/envs/${env}"
 
   load_env_metadata "${env_dir}"
 
   local work_dir="${ENV_WORK_DIR}"
-  local art_version="${ENV_VERSION_NAME}"
-  local artsys="${ENV_ARTSYS}"
+  local ana_version="${ENV_VERSION_NAME}"
+  local anasys="${ENV_ANASYS}"
   local rootsys="${ENV_ROOTSYS}"
   local root_version
   root_version="$(basename "${rootsys}")"
-  local yamllib="${ENV_YAMLLIB}"
-  local yamlcmake="${ENV_YAMLCMAKE}"
   local git_repos="${ENV_GIT_REPOS}"
-  local use_artlogin="${ENV_USE_ARTLOGIN}"
+  local use_analogin="${ENV_USE_ANALOGIN}"
 
   local path="${PATH:-}"
   local libpath="${LIBPATH:-}"
@@ -62,64 +60,52 @@ main() {
     cmake_prefix_path="$(remove_path "${cmake_prefix_path}" "${TARTSYS}")"
   fi
 
-  if [[ -n "${YAML_CPP_LIB:-}" ]]; then
-    ldlib="$(remove_path "${ldlib}" "${YAML_CPP_LIB}")"
-  fi
-
-  if [[ -n "${YAML_CPP_CMAKE:-}" ]]; then
-    cmake_prefix_path="$(remove_path "${cmake_prefix_path}" "${YAML_CPP_CMAKE}")"
-  fi
-
   path="$(prepend_path "${path}" "${rootsys}/bin")"
-  path="$(prepend_path "${path}" "${artsys}/bin")"
+  path="$(prepend_path "${path}" "${anasys}/bin")"
 
   libpath="$(prepend_path "${libpath}" "${rootsys}/lib")"
-  libpath="$(prepend_path "${libpath}" "${artsys}/lib")"
+  libpath="$(prepend_path "${libpath}" "${anasys}/lib")"
 
   shlib="$(prepend_path "${shlib}" "${rootsys}/lib")"
-  shlib="$(prepend_path "${shlib}" "${artsys}/lib")"
+  shlib="$(prepend_path "${shlib}" "${anasys}/lib")"
 
-  ldlib="$(prepend_path "${ldlib}" "${yamllib}")"
   ldlib="$(prepend_path "${ldlib}" "${rootsys}/lib")"
-  ldlib="$(prepend_path "${ldlib}" "${artsys}/lib")"
+  ldlib="$(prepend_path "${ldlib}" "${anasys}/lib")"
 
   dyldlib="$(prepend_path "${dyldlib}" "${rootsys}/lib")"
-  dyldlib="$(prepend_path "${dyldlib}" "${artsys}/lib")"
+  dyldlib="$(prepend_path "${dyldlib}" "${anasys}/lib")"
 
   cmake_prefix_path="$(prepend_path "${cmake_prefix_path}" "${rootsys}")"
-  cmake_prefix_path="$(prepend_path "${cmake_prefix_path}" "${artsys}")"
-  cmake_prefix_path="$(prepend_path "${cmake_prefix_path}" "${yamlcmake}")"
+  cmake_prefix_path="$(prepend_path "${cmake_prefix_path}" "${anasys}")"
 
-  print_export "ART_PROJECT" "${env}"
+  print_export "ANA_PROJECT" "${env}"
   print_export "ROOT_VERSION" "${root_version}"
   print_export "ROOTSYS" "${rootsys}"
-  print_export "ART_VERSION" "${art_version}"
-  print_export "TARTSYS" "${artsys}"
-  print_export "YAML_CPP_LIB" "${yamllib}"
-  print_export "YAML_CPP_CMAKE" "${yamlcmake}"
+  print_export "ANA_VERSION" "${ana_version}"
+  print_export "TARTSYS" "${anasys}"
   print_export "PATH" "${path}"
   print_export "LIBPATH" "${libpath}"
   print_export "SHLIB_PATH" "${shlib}"
   print_export "LD_LIBRARY_PATH" "${ldlib}"
   print_export "DYLD_LIBRARY_PATH" "${dyldlib}"
   print_export "CMAKE_PREFIX_PATH" "${cmake_prefix_path}"
-  print_export "ART_ANALYSIS_DIR" "${work_dir}"
-  print_export "ART_WORK_DIR" "${work_dir}"
-  print_export "ART_REPOS" "${git_repos}"
+  print_export "ANA_ANALYSIS_DIR" "${work_dir}"
+  print_export "ANA_WORK_DIR" "${work_dir}"
+  print_export "ANA_REPOS" "${git_repos}"
 
   printf 'alias acd=%q\n' "cd ${work_dir}"
-  printf 'type artlogin &>/dev/null && unset -f artlogin\n'
+  printf 'type analogin &>/dev/null && unset -f analogin\n'
 
-  if [[ "${use_artlogin}" == "YES" ]]; then
-    print_export "USE_ARTLOGIN" "YES"
-    printf 'artlogin() {\n'
+  if [[ "${use_analogin}" == "YES" ]]; then
+    print_export "USE_ANALOGIN" "YES"
+    printf 'analogin() {\n'
     # shellcheck disable=SC2016
-    printf '  . %q "$1"\n' "${env_dir}/artlogin.sh"
+    printf '  . %q "$1"\n' "${env_dir}/analogin.sh"
     # shellcheck disable=SC2016
-    printf '  alias acd=%q\n' 'cd $ART_WORK_DIR'
+    printf '  alias acd=%q\n' 'cd $ANA_WORK_DIR'
     printf '}\n'
   else
-    print_export "USE_ARTLOGIN" "NO"
+    print_export "USE_ANALOGIN" "NO"
   fi
 }
 

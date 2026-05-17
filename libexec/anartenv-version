@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+
+set -e
+
+if [[ -z "${ANA_VERSION}" ]]; then
+    echo "ANA_VERSION is not set"
+    exit 1
+fi
+
+echo "${ANA_VERSION}"

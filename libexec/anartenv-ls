@@ -2,15 +2,15 @@
 
 set -e
 
-envs_dir="${ARTENV_ROOT}/envs"
+envs_dir="${ANARTENV_ROOT}/envs"
 
 if [[ -d "${envs_dir}" ]]; then
     envs_dir="$(realpath "$envs_dir")"
 else
-    echo "${ARTENV_ROOT}/envs not found"
+    echo "${ANARTENV_ROOT}/envs not found"
 fi
 
-current_env=$ART_PROJECT
+current_env=$ANA_PROJECT
 hit_prefix="* "
 miss_prefix="  "
 

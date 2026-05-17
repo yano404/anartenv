@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=/dev/null
+source "${script_dir}/util.sh"
+
+main() {
+  [[ -n "${ANARTENV_ROOT:-}" ]] || die "ANARTENV_ROOT is not set"
+  [[ $# -eq 1 ]] || die "usage: anartenv register-version <version>"
+
+  local version="$1"
+  local version_dir="${ANARTENV_ROOT}/versions/${version}"
+  local tmp_dir
+
+  local anasys=""
+  local rootsys=""
+
+  [[ ! -e "${version_dir}" ]] || die "${version} already exists"
+
+  read -e -r -p "Enter the path to anaroot> " anasys
+  require_dir "${anasys}"
+  anasys="$(resolve_path "${anasys}")"
+  require_dir "${anasys}/bin"
+  require_dir "${anasys}/lib"
+
+  read -e -r -p "Enter the path to root> " rootsys
+  require_dir "${rootsys}"
+  rootsys="$(resolve_path "${rootsys}")"
+  require_dir "${rootsys}/bin"
+  require_dir "${rootsys}/lib"
+  require_file "${rootsys}/bin/root-config"
+
+  ensure_dir "${ANARTENV_ROOT}/versions"
+  tmp_dir="$(mktemp -d "${ANARTENV_ROOT}/versions/.tmp.${version}.XXXXXX")"
+  trap 'rm -rf -- "${tmp_dir}"' EXIT
+
+  ln -s -- "${anasys}"  "${tmp_dir}/anasys"
+  ln -s -- "${rootsys}" "${tmp_dir}/rootsys"
+
+  mv -- "${tmp_dir}" "${version_dir}"
+  trap - EXIT
+
+  printf '%s was registered\n' "${version}"
+}
+
+main "$@"

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 die() {
-  printf 'artenv: %s\n' "$*" >&2
+  printf 'anartenv: %s\n' "$*" >&2
   exit 1
 }
 
@@ -124,15 +124,11 @@ validate_version_dir() {
   local version_dir="$1"
 
   require_dir "${version_dir}"
-  require_exists "${version_dir}/artsys"
+  require_exists "${version_dir}/anasys"
   require_exists "${version_dir}/rootsys"
-  require_exists "${version_dir}/yamllib"
-  require_exists "${version_dir}/yamlcmake"
 
-  require_dir "$(resolve_path "${version_dir}/artsys")"
+  require_dir "$(resolve_path "${version_dir}/anasys")"
   require_dir "$(resolve_path "${version_dir}/rootsys")"
-  require_dir "$(resolve_path "${version_dir}/yamllib")"
-  require_dir "$(resolve_path "${version_dir}/yamlcmake")"
   require_file "$(resolve_path "${version_dir}/rootsys")/bin/root-config"
 }
 
@@ -151,8 +147,8 @@ validate_env_dir() {
   validate_version_dir "${version_dir}"
   require_dir "${work_dir}"
 
-  if [[ -e "${env_dir}/artlogin.sh" ]]; then
-    require_file "${env_dir}/artlogin.sh"
+  if [[ -e "${env_dir}/analogin.sh" ]]; then
+    require_file "${env_dir}/analogin.sh"
   fi
 }
 
@@ -167,10 +163,8 @@ load_env_metadata() {
 
   ENV_VERSION_DIR="${version_dir}"
   ENV_VERSION_NAME="$(basename "${version_dir}")"
-  ENV_ARTSYS="$(resolve_path "${version_dir}/artsys")"
+  ENV_ANASYS="$(resolve_path "${version_dir}/anasys")"
   ENV_ROOTSYS="$(resolve_path "${version_dir}/rootsys")"
-  ENV_YAMLLIB="$(resolve_path "${version_dir}/yamllib")"
-  ENV_YAMLCMAKE="$(resolve_path "${version_dir}/yamlcmake")"
   ENV_WORK_DIR="$(resolve_path "${env_dir}/work")"
 
   ENV_GIT_REPOS=""
@@ -180,9 +174,9 @@ load_env_metadata() {
     ENV_GIT_REPOS=""
   fi
 
-  if [[ -f "${env_dir}/artlogin.sh" ]]; then
-    ENV_USE_ARTLOGIN="YES"
+  if [[ -f "${env_dir}/analogin.sh" ]]; then
+    ENV_USE_ANALOGIN="YES"
   else
-    ENV_USE_ARTLOGIN="NO"
+    ENV_USE_ANALOGIN="NO"
   fi
 }
