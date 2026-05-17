@@ -75,7 +75,7 @@ case "$command" in
   exec anartenv-help
   ;;
 * )
-  command_path="$(command -v "ananartenv-$command" || true)"
+  command_path="$(command -v "anartenv-$command" || true)"
   if [ -z "$command_path" ]; then
     if [ "$command" == "shell" ]; then
       abort "shell integration not enabled. Run \`anartenv init' for instructions."
@@ -89,7 +89,7 @@ case "$command" in
     if [[ "$command" == "sh-"* ]]; then
       echo "anartenv help \"$command\""
     else
-      exec ananartenv-help "$command"
+      exec anartenv-help "$command"
     fi
   else
     exec "$command_path" "$@"
