@@ -35,49 +35,34 @@ main() {
   local git_repos="${ENV_GIT_REPOS}"
   local use_analogin="${ENV_USE_ANALOGIN}"
 
-  local path="${PATH:-}"
+  # Remove old AnaROOT lib from LD_LIBRARY_PATH.
+  # ROOT path cleanup is delegated to thisroot.sh which uses the existing $ROOTSYS.
   local ldlib="${LD_LIBRARY_PATH:-}"
   local dyldlib="${DYLD_LIBRARY_PATH:-}"
-  local cmake_prefix_path="${CMAKE_PREFIX_PATH:-}"
-
-  # Remove previous ROOT/AnaROOT env from PATH-like variables
-  if [[ -n "${ROOTSYS:-}" ]]; then
-    path="$(remove_path "${path}" "${ROOTSYS}/bin")"
-    ldlib="$(remove_path "${ldlib}" "${ROOTSYS}/lib")"
-    dyldlib="$(remove_path "${dyldlib}" "${ROOTSYS}/lib")"
-    cmake_prefix_path="$(remove_path "${cmake_prefix_path}" "${ROOTSYS}")"
-  fi
-
   if [[ -n "${TARTSYS:-}" ]]; then
     ldlib="$(remove_path "${ldlib}" "${TARTSYS}/lib")"
     dyldlib="$(remove_path "${dyldlib}" "${TARTSYS}/lib")"
   fi
 
-  # PATH: ROOT only (AnaROOT has no executables)
-  path="$(prepend_path "${path}" "${rootsys}/bin")"
-
-  # LD_LIBRARY_PATH: ROOT + AnaROOT (loaded as shared library by rootlogon.C)
-  ldlib="$(prepend_path "${ldlib}" "${rootsys}/lib")"
-  ldlib="$(prepend_path "${ldlib}" "${anasys}/lib")"
-
-  dyldlib="$(prepend_path "${dyldlib}" "${rootsys}/lib")"
-  dyldlib="$(prepend_path "${dyldlib}" "${anasys}/lib")"
-
-  # cmake: ROOT only (AnaROOT is loaded at runtime, not linked at build time)
-  cmake_prefix_path="$(prepend_path "${cmake_prefix_path}" "${rootsys}")"
-
-  print_export "ANA_PROJECT" "${env}"
-  print_export "ROOT_VERSION" "${root_version}"
-  print_export "ROOTSYS" "${rootsys}"
-  print_export "ANA_VERSION" "${ana_version}"
-  print_export "TARTSYS" "${anasys}"
-  print_export "PATH" "${path}"
+  # 1. Pre-clean LD_LIBRARY_PATH so thisroot.sh starts from a consistent state
   print_export "LD_LIBRARY_PATH" "${ldlib}"
   print_export "DYLD_LIBRARY_PATH" "${dyldlib}"
-  print_export "CMAKE_PREFIX_PATH" "${cmake_prefix_path}"
+
+  # 2. Source ROOT setup — sets PATH, ROOTSYS, LD_LIBRARY_PATH, etc.
+  printf '. %q\n' "${rootsys}/bin/thisroot.sh"
+
+  # 3. ANA vars
+  print_export "ANA_PROJECT" "${env}"
+  print_export "ROOT_VERSION" "${root_version}"
+  print_export "ANA_VERSION" "${ana_version}"
+  print_export "TARTSYS" "${anasys}"
   print_export "ANA_ANALYSIS_DIR" "${work_dir}"
   print_export "ANA_WORK_DIR" "${work_dir}"
   print_export "ANA_REPOS" "${git_repos}"
+
+  # 4. Append AnaROOT lib (libanaroot.so is loaded at runtime by rootlogon.C)
+  printf 'export LD_LIBRARY_PATH=%q:${LD_LIBRARY_PATH:-}\n' "${anasys}/lib"
+  printf 'export DYLD_LIBRARY_PATH=%q:${DYLD_LIBRARY_PATH:-}\n' "${anasys}/lib"
 
   printf 'alias acd=%q\n' "cd ${work_dir}"
   printf 'type analogin &>/dev/null && unset -f analogin\n'
